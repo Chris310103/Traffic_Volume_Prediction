@@ -1,0 +1,11 @@
+{
+  "objective": "reg:squarederror",
+  "tree_method": "hist",
+  "device": "cpu",
+  "subsample": 0.8,
+  "random_state": 5644,
+  "n_jobs": -1,
+  "max_depth": 6,
+  "learning_rate": 0.05,
+  "n_estimators": 600
+}
