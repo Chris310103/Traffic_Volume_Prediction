@@ -1,0 +1,110 @@
+{
+  "raw_rows": 48204,
+  "raw_sha256": "0b3679ac15173f79c6dc6c5ef8a0798d806fa5c5d7f05c84a5fa711bd1b05f07",
+  "raw_empty_or_null": {
+    "holiday": 0,
+    "temp": 0,
+    "rain_1h": 0,
+    "snow_1h": 0,
+    "clouds_all": 0,
+    "weather_main": 0,
+    "weather_description": 0,
+    "date_time": 0,
+    "traffic_volume": 0
+  },
+  "exact_duplicate_rows": 17,
+  "invalid_timestamp_rows": 0,
+  "invalid_target_rows": 0,
+  "holiday_dates": 53,
+  "missing_or_blank_holiday_rows": 0,
+  "numeric_cleaning_bounds": {
+    "temp": [
+      200,
+      330
+    ],
+    "rain_1h": [
+      0,
+      300
+    ],
+    "snow_1h": [
+      0,
+      null
+    ],
+    "clouds_all": [
+      0,
+      100
+    ]
+  },
+  "anomaly_counts": {
+    "temp": 10,
+    "rain_1h": 1,
+    "snow_1h": 0,
+    "clouds_all": 0
+  },
+  "unique_timestamps_before_label_filter": 40575,
+  "timestamps_with_multiple_records": 5430,
+  "extra_rows_at_repeated_timestamps": 7612,
+  "conflicting_target_hours": 0,
+  "missing_target_hours": 0,
+  "cleaned_hourly_rows": 40575,
+  "missing_clock_hours_between_endpoints": 11976,
+  "hours_with_multiple_weather_categories": 5349,
+  "numeric_missing_before_imputation": {
+    "temp_c": 10,
+    "rain_1h": 1,
+    "snow_1h": 0,
+    "clouds_all": 0
+  },
+  "training_medians": {
+    "temp_c": 7.3700000000000045,
+    "rain_1h": 0.0,
+    "snow_1h": 0.0,
+    "clouds_all": 40.0
+  },
+  "training_weather_categories": [
+    "Clear",
+    "Clouds",
+    "Drizzle",
+    "Fog",
+    "Haze",
+    "Mist",
+    "Rain",
+    "Smoke",
+    "Snow",
+    "Squall",
+    "Thunderstorm"
+  ],
+  "hours_with_unseen_categories": {
+    "train": 0,
+    "val": 0,
+    "test": 0
+  },
+  "splits": [
+    {
+      "split": "train",
+      "n_samples": 28397,
+      "fraction": 0.6998644485520641,
+      "start": "2012-10-02 09:00:00",
+      "end": "2017-05-09 23:00:00"
+    },
+    {
+      "split": "val",
+      "n_samples": 6100,
+      "fraction": 0.1503388786198398,
+      "start": "2017-05-10 00:00:00",
+      "end": "2018-01-19 23:00:00"
+    },
+    {
+      "split": "test",
+      "n_samples": 6078,
+      "fraction": 0.1497966728280961,
+      "start": "2018-01-20 00:00:00",
+      "end": "2018-09-30 23:00:00"
+    }
+  ],
+  "export_sha256": {
+    "traffic_train.csv": "5aa0f9e4f934db736341e7e6152ed4ef3ee6f06cb30aeb520567b8ab7cf2cff1",
+    "traffic_val.csv": "5e94c43779d007483928f88d41b99dc61db4147621bf8d5d3e773f66489ce593",
+    "traffic_test.csv": "8c28e6e7557a4712252e5a6062d998a727b1cfd959277ab6eb5a479b4da90161"
+  }
+}
