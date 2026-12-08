@@ -15,20 +15,18 @@
   "exact_duplicate_rows": 17,
   "invalid_timestamp_rows": 0,
   "invalid_target_rows": 0,
-  "holiday_dates": 53,
+  "holiday_dates_from_dataset": 53,
+  "holiday_dates_patched": {
+    "2013-01-21": "Martin Luther King Jr Day",
+    "2014-07-04": "Independence Day",
+    "2016-01-18": "Martin Luther King Jr Day"
+  },
+  "holiday_dates": 56,
   "missing_or_blank_holiday_rows": 0,
   "numeric_cleaning_bounds": {
     "temp": [
       200,
       330
-    ],
-    "rain_1h": [
-      0,
-      300
-    ],
-    "snow_1h": [
-      0,
-      null
     ],
     "clouds_all": [
       0,
@@ -37,8 +35,6 @@
   },
   "anomaly_counts": {
     "temp": 10,
-    "rain_1h": 1,
-    "snow_1h": 0,
     "clouds_all": 0
   },
   "unique_timestamps_before_label_filter": 40575,
@@ -51,15 +47,21 @@
   "hours_with_multiple_weather_categories": 5349,
   "numeric_missing_before_imputation": {
     "temp_c": 10,
-    "rain_1h": 1,
-    "snow_1h": 0,
     "clouds_all": 0
   },
   "training_medians": {
-    "temp_c": 7.3700000000000045,
-    "rain_1h": 0.0,
-    "snow_1h": 0.0,
     "clouds_all": 40.0
+  },
+  "left_missing_counts": {
+    "train": {
+      "temp_c": 10
+    },
+    "val": {
+      "temp_c": 0
+    },
+    "test": {
+      "temp_c": 0
+    }
   },
   "training_weather_categories": [
     "Clear",
@@ -103,8 +105,8 @@
     }
   ],
   "export_sha256": {
-    "traffic_train.csv": "5aa0f9e4f934db736341e7e6152ed4ef3ee6f06cb30aeb520567b8ab7cf2cff1",
-    "traffic_val.csv": "5e94c43779d007483928f88d41b99dc61db4147621bf8d5d3e773f66489ce593",
-    "traffic_test.csv": "8c28e6e7557a4712252e5a6062d998a727b1cfd959277ab6eb5a479b4da90161"
+    "traffic_train.csv": "c6a59c95dbcf168a8bcc91b5fa2ca3750afc95bb7af79eda758785cb1cd4a621",
+    "traffic_val.csv": "4a937934add318ab5f49241bac1ccf990a4b9c77c3e5deb44d8c10fa7d294217",
+    "traffic_test.csv": "4b5382da5f12e86bdf9d7acf846af238c5588844e2fc89e17558439ec61eb9e0"
   }
 }

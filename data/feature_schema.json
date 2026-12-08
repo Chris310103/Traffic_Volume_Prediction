@@ -8,8 +8,6 @@
   ],
   "weather_features": [
     "temp_c",
-    "rain_1h",
-    "snow_1h",
     "clouds_all",
     "weather_clear",
     "weather_clouds",
@@ -30,8 +28,6 @@
     "is_weekend",
     "is_holiday",
     "temp_c",
-    "rain_1h",
-    "snow_1h",
     "clouds_all",
     "weather_clear",
     "weather_clouds",
