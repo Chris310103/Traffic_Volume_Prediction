@@ -6,4 +6,3 @@ data/*.csv
 data/*.gz
 data/*.zip
 outputs/*.zip
-report/*.html
