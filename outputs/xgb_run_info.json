@@ -4,12 +4,14 @@
     "objective": "reg:squarederror",
     "tree_method": "hist",
     "device": "cpu",
+    "learning_rate": 0.05,
+    "n_estimators": 600,
     "subsample": 0.8,
     "random_state": 5644,
     "n_jobs": -1,
     "max_depth": 6,
-    "learning_rate": 0.05,
-    "n_estimators": 600
+    "min_child_weight": 2,
+    "colsample_bynode": 0.5
   },
   "python": "3.12.16",
   "xgboost": "3.4.2",
@@ -23,7 +25,22 @@
     "traffic_val.csv": "4a937934add318ab5f49241bac1ccf990a4b9c77c3e5deb44d8c10fa7d294217",
     "traffic_test.csv": "4b5382da5f12e86bdf9d7acf846af238c5588844e2fc89e17558439ec61eb9e0"
   },
-  "tuning_budget": "6 prespecified configurations, validation MAE only, no early stopping",
-  "ablation_policy": "Reuse validation-selected full-model hyperparameters",
+  "calendar_tuned_parameters": {
+    "objective": "reg:squarederror",
+    "tree_method": "hist",
+    "device": "cpu",
+    "learning_rate": 0.05,
+    "n_estimators": 600,
+    "subsample": 0.8,
+    "random_state": 5644,
+    "n_jobs": -1,
+    "max_depth": 8,
+    "min_child_weight": 2,
+    "colsample_bynode": 0.5
+  },
+  "n_features": 18,
+  "selection_metric": "validation_mae",
+  "tuning_budget": "60 configurations per feature set (mirrored RF grid), validation MAE only, no early stopping",
+  "ablation_policy": "Fixed full-model settings for primary ablation; independent calendar tuning for supplementary analysis",
   "final_model_fit_data": "train + validation"
 }
