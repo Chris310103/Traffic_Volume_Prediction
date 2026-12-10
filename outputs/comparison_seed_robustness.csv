@@ -1,0 +1,21 @@
+algorithm,feature_set,seed,test_mae
+Random Forest,calendar_weather,5644,222.15291885729062
+XGBoost,calendar_weather,5644,214.47828674316406
+Random Forest,calendar_only,5644,219.5882315854522
+XGBoost,calendar_only,5644,214.4331817626953
+Random Forest,calendar_weather,1,221.88927222578832
+XGBoost,calendar_weather,1,214.32395935058594
+Random Forest,calendar_only,1,219.62552883179748
+XGBoost,calendar_only,1,214.9327850341797
+Random Forest,calendar_weather,2,222.26114244580882
+XGBoost,calendar_weather,2,215.70323181152344
+Random Forest,calendar_only,2,219.71820229204369
+XGBoost,calendar_only,2,214.1911163330078
+Random Forest,calendar_weather,3,222.2147872474761
+XGBoost,calendar_weather,3,215.04327392578125
+Random Forest,calendar_only,3,219.4875529631977
+XGBoost,calendar_only,3,214.9547576904297
+Random Forest,calendar_weather,4,221.89865854708094
+XGBoost,calendar_weather,4,214.72698974609375
+Random Forest,calendar_only,4,219.78634305153267
+XGBoost,calendar_only,4,214.9213104248047

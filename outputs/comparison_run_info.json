@@ -1,0 +1,14 @@
+{
+  "platform": "Linux-5.15.0-131-generic-x86_64-with-glibc2.31",
+  "processor": "x86_64",
+  "python": "3.12.16",
+  "scikit_learn": "1.9.1",
+  "xgboost": "3.4.2",
+  "data_sha256": {
+    "traffic_train.csv": "c6a59c95dbcf168a8bcc91b5fa2ca3750afc95bb7af79eda758785cb1cd4a621",
+    "traffic_val.csv": "4a937934add318ab5f49241bac1ccf990a4b9c77c3e5deb44d8c10fa7d294217",
+    "traffic_test.csv": "4b5382da5f12e86bdf9d7acf846af238c5588844e2fc89e17558439ec61eb9e0"
+  },
+  "rf_run_platform": "macOS-15.7.4-arm64-arm-64bit",
+  "xgb_run_platform": "Linux-5.15.0-131-generic-x86_64-with-glibc2.31"
+}
