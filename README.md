@@ -7,7 +7,7 @@ Comparing Random Forest (Qiyou) and XGBoost (Bruce) on same-hour traffic volume 
 1. `python -m pip install -r requirements.txt`
 2. Start `jupyter notebook` in the project root, open `Data_Preprocessing.ipynb`, and run all cells. It downloads the official dataset if needed. If the download fails, obtain the original `.csv.gz` from https://archive.ics.uci.edu/dataset/492/metro+interstate+traffic+volume and place it in `data/`.
 3. Send `outputs/shared_data_for_bruce.zip` to Bruce; extract its contents into his `data/` directory. Do not re-split or re-impute.
-4. Open `Random_Forest.ipynb` and run all cells. XGBoost is implemented independently by Bruce; the notebook is intentionally not supplied here.
+4. Open `Random_Forest.ipynb` and `XGBoost.ipynb` and run all cells, then `Comparison.ipynb` for the combined tables and figures.
 
 ## Shared experiment contract
 
@@ -19,7 +19,7 @@ Comparing Random Forest (Qiyou) and XGBoost (Bruce) on same-hour traffic volume 
 - MAE and RMSE in vehicles/hour, R² dimensionless. Training time is final fit wall-clock seconds, not tuning/inference time; report hardware/software details and avoid attributing cross-machine runtime differences to algorithms.
 - Bruce should export `outputs/xgb_metrics.csv`: columns `model,feature_set,subgroup,n_samples,mae,rmse,r2,training_time_seconds`. Model label `XGBoost`; feature_set `calendar_weather` or `calendar_only`; subgroup `all`, `rush`, `off_peak`. Minimum core rows: full features for all three groups; calendar-only for all (optional rush/off-peak rows).
 - Bruce should export `outputs/xgb_test_predictions.csv`: `date_time,traffic_volume,is_rush_hour,prediction,prediction_calendar_only`, in the exact same chronological test order. Save validation tuning and selected parameters separately. Report data SHA-256 checksums (from preprocessing summary or computed on the received files) to verify identical inputs.
-- Suggested small XGBoost search: objective `reg:squarederror`, random_state=5644, `n_jobs=-1`, compare a small prespecified set of (n_estimators, max_depth, learning_rate, subsample) configurations using validation MAE; no test-based choices. Do not independently change the feature protocol.
+- Equal tuning budgets: both models tune 60 prespecified configurations per feature set (calendar + weather, and calendar only as a supplementary tuned ablation) by validation MAE, with no test-based choices. RF: `max_depth` {5, 10, 15, 20, None} × `min_samples_leaf` {1, 2, 5, 10} × `max_features` {sqrt, 0.5, 1.0}, 200 trees. XGBoost mirrors that grid with each knob's counterpart: `max_depth` {3, 4, 6, 8, 10} × `min_child_weight` {1, 2, 5, 10} × `colsample_bynode` {0.25, 0.5, 1.0}, with `learning_rate=0.05`, 600 rounds, `subsample=0.8`, objective `reg:squarederror`, random_state=5644, `n_jobs=-1`, CPU, no early stopping. Do not independently change the feature protocol.
 
 ## Cleaning decisions
 
