@@ -1,0 +1,5 @@
+algorithm,feature_set,n_configs,selected,validation_mae,worst_validation_mae
+Random Forest,calendar_weather,60,"max_depth=10.0, min_samples_leaf=2, max_features=1.0",237.83902596786848,887.3121689764157
+Random Forest,calendar_only (tuned),60,"max_depth=10.0, min_samples_leaf=1, max_features=1.0",233.92430562917335,536.6390286003798
+XGBoost,calendar_weather,60,"max_depth=6.0, min_child_weight=2.0, colsample_bynode=0.5",248.06053161621094,382.364501953125
+XGBoost,calendar_only (tuned),60,"max_depth=8.0, min_child_weight=2.0, colsample_bynode=0.5",237.9581756591797,345.8079528808594
