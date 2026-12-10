@@ -1,7 +1,7 @@
 ---
 title: "Bagging vs. Boosting for Hourly Traffic Volume Estimation"
 subtitle: "Random Forest and XGBoost on the Metro Interstate Traffic Volume Dataset"
-author: "Qiyou Wu (Random Forest) · Sizhe (Bruce) Wang (XGBoost)"
+author: "Qiyou Wu (Random Forest, wu.qiyou@northeastern.edu) · Sizhe Wang (XGBoost, wang.sizh@northeastern.edu)"
 date: "EECE 5644 Machine Learning and Pattern Recognition · Fall 2026 · Final Project Report"
 ---
 
@@ -339,7 +339,7 @@ Weather adds little to average accuracy, because the weekly calendar explains mo
 | Member | Contributions |
 |---|---|
 | **Qiyou Wu** | Shared preprocessing pipeline (one-row-per-hour aggregation, multi-hot weather encoding, whole-day chronological split, audit and checksums); Random Forest implementation, 60-configuration tuning, bagging and ensemble-size analyses, permutation importance and error analysis; historical baseline; experiment contract in the repository README |
-| **Sizhe (Bruce) Wang** | Data-quality audit and cleaning revision (precipitation amounts, invalid temperatures, holiday patch); XGBoost implementation with the mirrored 60-configuration grid and matching analyses; combined comparison (bootstrap intervals, seed robustness, same-machine timing); first draft of this report |
+| **Sizhe Wang** | Data-quality audit and cleaning revision (precipitation amounts, invalid temperatures, holiday patch); XGBoost implementation with the mirrored 60-configuration grid and matching analyses; combined comparison (bootstrap intervals, seed robustness, same-machine timing); first draft of this report |
 | **Both** | Project design and evaluation protocol, rush-hour and weather-ablation experiments, interpretation, report and presentation |
 
 # Reproducibility
