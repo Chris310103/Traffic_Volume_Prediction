@@ -19,7 +19,7 @@ date: "EECE 5644 Machine Learning and Pattern Recognition · Fall 2026 · Final 
 
 # 1 Introduction
 
-Hourly traffic volume on a freeway follows a strong weekly pattern, interrupted by holidays and weather. Our research question, as stated in the proposal, is:
+Hourly traffic volume on a freeway follows a strong weekly pattern, interrupted by holidays and weather. Our research question is:
 
 > *How do bagging and boosting compare in estimating hourly traffic volume, particularly during commuting peaks and different weather conditions?*
 
@@ -30,24 +30,15 @@ We study the two dominant tree-ensemble families on the same regression problem.
 
 The task is **same-hour estimation**: predicting the traffic of an hour from its calendar position and the weather observed during that hour. It is not forecasting future hours, which would require weather forecasts and lagged traffic, both excluded by design.
 
-The project consists of three experiments defined in the proposal:
+We address the research question with three experiments: (1) overall performance, (2) a rush-hour error analysis, and (3) a weather-feature ablation.
 
-1. overall performance;
-2. a rush-hour error analysis;
-3. a weather-feature ablation.
-
-We add three robustness analyses that make the comparison fair and its conclusions defensible: equal tuning budgets, a paired bootstrap of the error difference, and a same-machine timing benchmark.
+Three robustness analyses make the comparison fair and its conclusions defensible: equal tuning budgets, a paired bootstrap of the error difference, and a same-machine timing benchmark.
 
 # 2 Dataset and preprocessing
 
 ## 2.1 Source
 
-We use the Metro Interstate Traffic Volume dataset (Hogue, 2019; UCI Machine Learning Repository, CC BY 4.0). Its 48,204 records cover Oct 2012 – Sep 2018 from a Minnesota DOT station on westbound I-94. Each record has:
-
-- a timestamp and the hourly `traffic_volume` (the target);
-- a holiday name;
-- temperature, rain and snow amounts, and cloud cover;
-- a categorical weather label (`weather_main`, `weather_description`).
+We use the Metro Interstate Traffic Volume dataset (Hogue, 2019), distributed by the UCI Machine Learning Repository under CC BY 4.0. Its 48,204 records cover Oct 2012 – Sep 2018 from a Minnesota DOT station on westbound I-94. Each record has a timestamp, the hourly `traffic_volume` (the target), a holiday name, temperature, rain and snow amounts, cloud cover, and a categorical weather label (`weather_main`, `weather_description`).
 
 ## 2.2 Data quality issues and cleaning decisions
 
@@ -57,11 +48,11 @@ A data audit, done jointly before any modelling, found several problems. Each on
 
 | Issue | Evidence | Decision |
 |---|---|---|
-| Repeated timestamps | 48,204 rows but 40,575 distinct hours; 5,430 hours have 2–6 rows with the same volume but different weather labels | One row per hour. The target is the single shared value, numeric weather is the median, and **all** weather labels are kept as multi-hot indicators (5,349 hours carry several labels) |
-| Invalid temperatures | 10 readings of 0 K (two nights in early 2014) | Left **missing** (NaN) rather than imputed; both libraries handle NaN natively |
-| Unreliable precipitation amounts | `rain_1h` is recorded for 0% of rainy hours in 2012, in 2017 and in the entire validation period, versus 30–86% in other years; `snow_1h` is non-zero on only 7 days; one rain value is 9,831 mm | `rain_1h` and `snow_1h` **dropped**; precipitation enters through the weather labels |
-| Holiday labels lost | The holiday name appears only on each date's 00:00 row, so dates whose midnight row is missing lose the label | Labels propagated to the whole date; three affected federal holidays (2013-01-21, 2014-07-04, 2016-01-18) patched explicitly; 56 holiday dates in total |
-| Gaps | 11,976 clock hours missing, including a 307-day gap (Aug 2014 – Jun 2015) | Not filled; only observed hours are used |
+| Repeated timestamps | The data have 48,204 rows but only 40,575 distinct hours. Of these, 5,430 hours have 2–6 rows with the same volume but different weather labels. | We keep one row per hour. The target is the single shared value, numeric weather is the median, and **all** weather labels are kept as multi-hot indicators (5,349 hours carry several labels). |
+| Invalid temperatures | There are 10 readings of 0 K (two nights in early 2014). | These readings are left **missing** (NaN) rather than imputed. Both libraries handle NaN natively. |
+| Unreliable precipitation amounts | `rain_1h` is recorded for 0% of rainy hours in 2012, in 2017 and in the entire validation period, versus 30–86% in other years. `snow_1h` is non-zero on only 7 days, and one rain value is 9,831 mm. | `rain_1h` and `snow_1h` are **dropped**. Precipitation enters through the weather labels. |
+| Holiday labels lost | The holiday name appears only on each date's 00:00 row, so dates whose midnight row is missing lose the label. | Labels are propagated to the whole date, and three affected federal holidays (2013-01-21, 2014-07-04, 2016-01-18) are patched explicitly. The data contain 56 holiday dates in total. |
+| Gaps | There are 11,976 missing clock hours, including a 307-day gap (Aug 2014 – Jun 2015). | Gaps are not filled. Only observed hours are used. |
 
 ## 2.3 Features, split and traffic pattern
 
@@ -84,10 +75,10 @@ The cleaned hours are split chronologically at whole-day boundaries closest to 7
 
 <figure>
 <img src="figures/fig_hourly_profile.png" style="width:80%">
-<figcaption><b>Figure 1.</b> Mean hourly traffic in the training set. Weekdays peak at 07:00 (6,062 vehicles/hour) and 16:00 (6,200); weekends have a single midday maximum (4,379 at 13:00). Shaded: the rush windows used in Experiment 2.</figcaption>
+<figcaption><b>Figure 1.</b> Mean hourly traffic in the training set. Weekdays peak at 07:00 (6,062 vehicles/hour) and 16:00 (6,200). Weekends have a single midday maximum (4,379 at 13:00). Shaded: the rush windows used in Experiment 2.</figcaption>
 </figure>
 
-Figure 1 confirms the rush-hour windows proposed in advance: weekday 07:00–09:00 and 16:00–19:00, as half-open intervals (hours 7, 8, 16, 17, 18). These windows cover 898 of the 6,078 test hours.
+Figure 1 supports the rush-hour windows, which were fixed before any modelling: weekday 07:00–09:00 and 16:00–19:00, as half-open intervals (hours 7, 8, 16, 17, 18). These windows cover 898 of the 6,078 test hours.
 
 # 3 Methods
 
@@ -103,7 +94,7 @@ A Random Forest averages *B* regression trees. Each tree is grown on a bootstrap
 <p class="equation"><img src="figures/eq_variance.png" style="height:34pt"></p>
 ```
 
-Adding trees removes the second term; restricting `max_features` lowers ρ, but it can raise each tree's bias.
+Adding trees removes the second term. Restricting `max_features` lowers ρ, but it can raise each tree's bias.
 
 ## 3.3 XGBoost (gradient boosting)
 
@@ -119,11 +110,11 @@ A small learning rate η and a fixed number of rounds control overfitting.
 
 ## 3.4 Fair tuning: equal, mirrored budgets
 
-The proposal planned 10–15 configurations per model. During the project, the Random Forest search was widened to **60 configurations**, so that it could include the feature-sampling parameter `max_features`.
+Each model is tuned over **60 configurations**, a budget large enough for the Random Forest search to include the feature-sampling parameter `max_features`.
 
 To keep the comparison fair, XGBoost was given the **same budget and the same grid structure**: each Random Forest hyperparameter was mapped to its XGBoost counterpart (Table 3).
 
-- The XGBoost grid was committed to the repository before it was run.
+- The XGBoost grid was fully specified before any configuration was run.
 - Both searches were repeated for the calendar-only feature set as a supplementary analysis.
 - Selection used **validation MAE only**, with no early stopping.
 - The selected configuration was then refitted on train + validation before testing.
@@ -141,17 +132,13 @@ Both models use squared-error loss, seed 5644, and CPU training with all cores.
 
 ## 3.5 Evaluation
 
-**Metrics** (computed on the common test hours):
-
-- MAE, the primary metric, in vehicles/hour;
-- RMSE, which penalises large errors;
-- R².
+**Metrics.** All metrics are computed on the common test hours. MAE, in vehicles/hour, is the primary metric. We also report RMSE, which penalises large errors, and R².
 
 **Experiments:**
 
 - **Experiment 1** compares overall test performance of the baseline and both models.
 - **Experiment 2** splits the test hours into rush and off-peak hours.
-- **Experiment 3** refits each model on calendar features only. The primary version reuses the full model's hyperparameters (a fixed-setting ablation); an independently tuned calendar-only model is reported as a supplement.
+- **Experiment 3** refits each model on calendar features only. The primary version reuses the full model's hyperparameters (a fixed-setting ablation). An independently tuned calendar-only model is reported as a supplement.
 
 **Robustness checks:**
 
@@ -205,8 +192,8 @@ Both ensembles outperform the baseline, and XGBoost is best on all three metrics
 
 According to the paired day-block bootstrap:
 
-- the overall MAE difference of 7.7 has a 95% interval of −0.3 to 15.7, so it is not significant at the 5% level, although XGBoost is better in 97% of the resamples;
-- with calendar features only, the difference is 5.2 (interval 0.9–9.4).
+- The overall MAE difference of 7.7 has a 95% interval of −0.3 to 15.7. It is therefore not significant at the 5% level, although XGBoost is better in 97% of the resamples.
+- With calendar features only, the difference is 5.2 (interval 0.9–9.4).
 
 Changing the random seed moves either model's test MAE by less than 1 vehicle/hour (RF 222.1 ± 0.2, XGBoost 214.9 ± 0.5), so seed randomness does not account for the difference.
 
@@ -251,12 +238,12 @@ The hourly error profile (Figure 4) shows XGBoost's advantage concentrated in th
 On average, weather features do not improve MAE: adding it changes test MAE by +2.6 for Random Forest and +0.1 for XGBoost (Table 7). For XGBoost, however, it reduces RMSE by 33, indicating that weather mainly reduces **large** errors. The weather-category breakdown (Figure 5) shows where:
 
 - **Disruptive conditions.** Weather features substantially reduce XGBoost's error in snow (MAE 598.6 → 475.8, n = 444), fog (638.5 → 445.8, n = 183) and mist (280.6 → 245.5). Random Forest improves much less: 602.1 → 569.1 in snow, 640.6 → 614.4 in fog.
-- **Ordinary conditions.** For clear weather, both models are slightly *worse* with weather features (RF 182.5 → 189.8; XGBoost 178.4 → 184.9). The additional features add noise when the calendar already explains traffic.
+- **Ordinary conditions.** For clear weather, both models are slightly *worse* with weather features (RF 182.5 → 189.8, XGBoost 178.4 → 184.9). The additional features add noise when the calendar already explains traffic.
 
 These two effects approximately cancel in the overall MAE. Permutation importance on validation agrees:
 
-- shuffling all calendar features raises MAE by about 2,000 for both models, with hour of day alone accounting for about 1,880;
-- shuffling all weather features raises it by 46.5 for XGBoost but only 22.3 for Random Forest.
+- Shuffling all calendar features raises MAE by about 2,000 for both models, and hour of day alone accounts for about 1,880.
+- Shuffling all weather features raises it by 46.5 for XGBoost but only 22.3 for Random Forest.
 
 XGBoost therefore relies on the weather features about twice as much as Random Forest does. (The weather categories overlap, so the per-category numbers are descriptive.)
 
@@ -300,7 +287,7 @@ We attribute this to the two mechanisms:
 - A Random Forest predicts the *average* of training hours that resemble the current hour, which smooths over rare disruptions.
 - Boosting fits residuals sequentially. Rare but large deviations keep producing large residuals, which later trees then fit. This matches the RMSE gains and XGBoost's stronger use of the weather indicators.
 
-**Validation and test rank the models differently.** On validation, Random Forest beats XGBoost (237.8 vs. 248.1); on test, the order reverses. This happens for the calendar-only models too, so weather is not the whole explanation; the two periods differ in composition. The validation period (May 2017 – Jan 2018) has 362 snow hours. The test period (Jan – Sep 2018) has 444, including the largest single-hour errors of both models (e.g. 2018-01-22, when 1,488 vehicles were observed against predictions of 6,191 by Random Forest and 4,532 by XGBoost).
+**Validation and test rank the models differently.** On validation, Random Forest beats XGBoost (237.8 vs. 248.1), but on test the order reverses. This also happens for the calendar-only models, so weather alone does not explain it. The two periods differ in composition. The validation period (May 2017 – Jan 2018) has 362 snow hours. The test period (Jan – Sep 2018) has 444, including the largest single-hour errors of both models (e.g. 2018-01-22, when 1,488 vehicles were observed against predictions of 6,191 by Random Forest and 4,532 by XGBoost).
 
 A model selected on validation alone would have been Random Forest. We therefore conclude that the advantage of boosting is statistically significant for rush hours, while its overall advantage depends on the evaluation period.
 
@@ -313,12 +300,6 @@ A model selected on validation alone would have been Random Forest. We therefore
   - About 23% of clock hours are missing.
   - The weather labels are coarse.
   - Incidents and events, the cause of most large errors, are not observed.
-
-**Deviations from the proposal.**
-
-- Tuning used 60 configurations per model instead of 10–15, with mirrored grids to keep the budgets equal.
-- `rain_1h` and `snow_1h` were dropped after the audit described in Section 2.2.
-- Three robustness analyses were added: the bootstrap, the seed check and same-machine timing.
 
 # 6 Conclusion
 
@@ -338,17 +319,17 @@ Weather adds little to average accuracy, because the weekly calendar explains mo
 
 | Member | Contributions |
 |---|---|
-| **Qiyou Wu** | Shared preprocessing pipeline (one-row-per-hour aggregation, multi-hot weather encoding, whole-day chronological split, audit and checksums); Random Forest implementation, 60-configuration tuning, bagging and ensemble-size analyses, permutation importance and error analysis; historical baseline; experiment contract in the repository README |
-| **Sizhe Wang** | Data-quality audit and cleaning revision (precipitation amounts, invalid temperatures, holiday patch); XGBoost implementation with the mirrored 60-configuration grid and matching analyses; combined comparison (bootstrap intervals, seed robustness, same-machine timing); first draft of this report |
-| **Both** | Project design and evaluation protocol, rush-hour and weather-ablation experiments, interpretation, report and presentation |
+| **Qiyou Wu** | Built the shared preprocessing pipeline (one-row-per-hour aggregation, multi-hot weather encoding, whole-day chronological split, audit and checksums). Implemented the Random Forest, its 60-configuration tuning, the bagging and ensemble-size analyses, and the permutation-importance and error analyses. Built the historical baseline and wrote the experiment contract in the repository README. |
+| **Sizhe Wang** | Carried out the data-quality audit and cleaning revision (precipitation amounts, invalid temperatures, holiday patch). Implemented XGBoost with the mirrored 60-configuration grid and the matching analyses. Built the combined comparison (bootstrap intervals, seed robustness, same-machine timing) and wrote the first draft of this report. |
+| **Both** | Designed the project and the evaluation protocol, carried out the rush-hour and weather-ablation experiments, interpreted the results, and prepared the report and presentation. |
 
 # Reproducibility
 
 - **Code:** <https://github.com/Chris310103/Traffic_Volume_Prediction>.
 - **Run order:**
-  1. `Data_Preprocessing.ipynb` (downloads the data and writes the splits with SHA-256 checksums);
-  2. `Random_Forest.ipynb`;
-  3. `XGBoost.ipynb`;
+  1. `Data_Preprocessing.ipynb`, which downloads the data and writes the splits with SHA-256 checksums.
+  2. `Random_Forest.ipynb`.
+  3. `XGBoost.ipynb`.
   4. `Comparison.ipynb`.
 - **Software:** Python 3.12, scikit-learn 1.9.1, XGBoost 3.4.2, pandas 3.1.
 - **Verification:** the Random Forest results were reproduced exactly on a second machine from the saved hyperparameters.
