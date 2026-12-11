@@ -11,15 +11,15 @@ date: "EECE 5644 Machine Learning and Pattern Recognition · Fall 2026 · Final 
 
 - **Shared protocol.** Both models use one cleaned dataset (40,575 hourly observations, 18 features), one chronological 70/15/15 split, equal tuning budgets (60 validation-selected configurations each), and one common test set.
 - **Overall accuracy.** XGBoost reached a test MAE of 214.5 vehicles/hour (R² = 0.972) against 222.2 (R² = 0.964) for Random Forest. A historical weekday×hour baseline scored 261.0.
-- **Rush hours.** The difference is concentrated in weekday rush hours, where XGBoost's MAE is 25 vehicles/hour lower (95% day-block bootstrap interval 7.8–44.5). Off-peak, the two methods are statistically tied.
-- **Weather.** Weather features barely change overall MAE for either model, but they substantially reduce errors during snow and fog, much more so for XGBoost.
+- **Rush hours.** The difference is concentrated in weekday rush hours, where XGBoost's MAE is 25 vehicles/hour lower (95% day-block bootstrap interval 7.8–44.5). Off-peak, the two methods are statistically indistinguishable.
+- **Weather.** Weather features change overall MAE by less than 3 vehicles/hour for either model, but they substantially reduce errors during snow and fog, particularly for XGBoost.
 - **Caveat.** The two models rank in the opposite order on the validation period, which we report as a limitation of single-window validation.
 
 </div>
 
 # 1 Introduction
 
-Hourly traffic volume on a freeway follows a strong weekly rhythm, interrupted by holidays and weather. Our research question, as stated in the proposal, is:
+Hourly traffic volume on a freeway follows a strong weekly pattern, interrupted by holidays and weather. Our research question, as stated in the proposal, is:
 
 > *How do bagging and boosting compare in estimating hourly traffic volume, particularly during commuting peaks and different weather conditions?*
 
@@ -93,7 +93,7 @@ Figure 1 confirms the rush-hour windows proposed in advance: weekday 07:00–09:
 
 ## 3.1 Baseline
 
-The reference rule predicts the training-set mean traffic for the test hour's day of week and hour, with the global training mean as a fallback for unseen combinations. It captures the weekly rhythm exactly and nothing else. Any useful model must beat it.
+The reference rule predicts the training-set mean traffic for the test hour's day of week and hour, with the global training mean as a fallback for unseen combinations. It reproduces the average weekly pattern and nothing else, and serves as the reference that both ensembles must improve on.
 
 ## 3.2 Random Forest (bagging)
 
@@ -121,7 +121,7 @@ A small learning rate η and a fixed number of rounds control overfitting.
 
 The proposal planned 10–15 configurations per model. During the project, the Random Forest search was widened to **60 configurations**, so that it could include the feature-sampling parameter `max_features`.
 
-To keep the comparison fair, XGBoost was given the **same budget and the same grid structure**: each Random Forest knob was replaced by its XGBoost counterpart (Table 3).
+To keep the comparison fair, XGBoost was given the **same budget and the same grid structure**: each Random Forest hyperparameter was mapped to its XGBoost counterpart (Table 3).
 
 - The XGBoost grid was committed to the repository before it was run.
 - Both searches were repeated for the calendar-only feature set as a supplementary analysis.
@@ -156,7 +156,7 @@ Both models use squared-error loss, seed 5644, and CPU training with all cores.
 **Robustness checks:**
 
 - **Paired day-block bootstrap.** We resample the 254 test days with replacement 2,000 times, keeping each day's hours together, and recompute MAE(RF) − MAE(XGBoost) each time.
-- **Seed robustness.** Both final models are refitted with five seeds, with all settings locked.
+- **Seed robustness.** Both final models are refitted with five seeds, with all other settings fixed.
 - **Fair timing.** Both final models are refitted five times on the same machine: an Intel Xeon Gold 5315Y with 32 threads, CPU only.
 
 # 4 Results
@@ -184,10 +184,10 @@ Both models use squared-error loss, seed 5644, and CPU training with all cores.
 
 Both searches have clear interior optima (Figure 2). For XGBoost, the eight best configurations are all of depth 6 and lie within 3 MAE of each other.
 
-The two models react very differently to feature sampling:
+The two models respond differently to feature sampling:
 
-- **Random Forest needs all features at every split.** Its best validation MAE is 237.8 with `max_features` = 1.0, 246.0 with 0.5, and 303.5 with √p.
-- **XGBoost tolerates sampling.** Its best is 248.1 with `colsample_bynode` = 0.5, 249.1 with 1.0, and 257.3 with 0.25.
+- **Random Forest performs best with all features at every split.** Its best validation MAE is 237.8 with `max_features` = 1.0, 246.0 with 0.5, and 303.5 with √p.
+- **XGBoost is robust to feature sampling.** Its best is 248.1 with `colsample_bynode` = 0.5, 249.1 with 1.0, and 257.3 with 0.25.
 
 We return to this difference in Section 4.5.
 
@@ -201,16 +201,16 @@ We return to this difference in Section 4.5.
 | Random Forest | 222.2 | 373.5 | 0.964 | −14.9% | 0.58 s |
 | **XGBoost** | **214.5** | **334.1** | **0.972** | **−17.8%** | 0.76 s |
 
-Both ensembles clearly beat the baseline, and XGBoost is best on all three metrics (Table 5, Figure 3). Its advantage is larger in RMSE (−39) than in MAE (−8), which means it mainly avoids large errors.
+Both ensembles outperform the baseline, and XGBoost is best on all three metrics (Table 5, Figure 3). Its advantage is larger in RMSE (−39) than in MAE (−8), which indicates that its gain comes mainly from fewer large errors.
 
 According to the paired day-block bootstrap:
 
-- the overall MAE difference of 7.7 has a 95% interval of −0.3 to 15.7, so it is **borderline**: XGBoost is better in 97% of the resamples;
-- with calendar features only, the gap is 5.2 (interval 0.9–9.4).
+- the overall MAE difference of 7.7 has a 95% interval of −0.3 to 15.7, so it is not significant at the 5% level, although XGBoost is better in 97% of the resamples;
+- with calendar features only, the difference is 5.2 (interval 0.9–9.4).
 
-Changing the random seed moves either model's test MAE by less than 1 vehicle/hour (RF 222.1 ± 0.2, XGBoost 214.9 ± 0.5), so seed randomness explains none of the gap.
+Changing the random seed moves either model's test MAE by less than 1 vehicle/hour (RF 222.1 ± 0.2, XGBoost 214.9 ± 0.5), so seed randomness does not account for the difference.
 
-Training cost is not a differentiator at this data size: both final fits take well under a second.
+Training cost does not distinguish the methods at this data size: both final fits take less than one second.
 
 <figure>
 <img src="../figures/comparison_test_mae.png" style="width:72%">
@@ -226,10 +226,10 @@ Training cost is not a differentiator at this data size: both final fits take we
 | Rush | 898 | 410.7 | 314.1 | **288.7** | **25.4 (7.8 to 44.5)** | 0.726 | **0.802** |
 | Off-peak | 5,180 | 235.0 | 206.2 | **201.6** | 4.6 (−2.8 to 12.5) | 0.964 | 0.970 |
 
-Rush hours are roughly 1.5× harder than off-peak hours for every method (Table 6).
+For every method, rush-hour MAE is 1.4–1.7 times the off-peak MAE (Table 6).
 
-- **Rush hours:** this is where the methods truly differ. XGBoost's 25-vehicle advantage is statistically clear, and it holds for the calendar-only models too (20.2, interval 9.4–30.6).
-- **Off-peak:** the two are statistically tied.
+- **Rush hours:** here the methods differ. XGBoost's 25-vehicle advantage is statistically significant (the interval excludes zero), and it holds for the calendar-only models too (20.2, interval 9.4–30.6).
+- **Off-peak:** the difference is not statistically significant.
 
 The hourly error profile (Figure 4) shows XGBoost's advantage concentrated in the morning and afternoon peaks. At those times traffic is highest and most sensitive to disruptions.
 
@@ -238,7 +238,7 @@ The hourly error profile (Figure 4) shows XGBoost's advantage concentrated in th
 <figcaption><b>Figure 4.</b> Test MAE by hour of day (calendar + weather models).</figcaption>
 </figure>
 
-## 4.4 Experiment 3: does weather help?
+## 4.4 Experiment 3: weather-feature ablation
 
 <p class="table-caption"><b>Table 7.</b> Weather ablation: test MAE (RMSE in parentheses).</p>
 
@@ -248,24 +248,24 @@ The hourly error profile (Figure 4) shows XGBoost's advantage concentrated in th
 | Calendar only, same settings | 219.6 (374.7) | 214.4 (367.1) |
 | Calendar only, tuned separately | 219.5 (374.7) | 213.0 (366.5) |
 
-On average, weather does not help MAE: adding it changes test MAE by +2.6 for Random Forest and +0.1 for XGBoost (Table 7). For XGBoost, however, it reduces RMSE by 33, a sign that weather mainly fixes **large** errors. The weather-category breakdown (Figure 5) shows where:
+On average, weather features do not improve MAE: adding it changes test MAE by +2.6 for Random Forest and +0.1 for XGBoost (Table 7). For XGBoost, however, it reduces RMSE by 33, indicating that weather mainly reduces **large** errors. The weather-category breakdown (Figure 5) shows where:
 
-- **Disruptive conditions.** Weather features cut XGBoost's error sharply in snow (MAE 598.6 → 475.8, n = 444), fog (638.5 → 445.8, n = 183) and mist (280.6 → 245.5). Random Forest gains much less: 602.1 → 569.1 in snow, 640.6 → 614.4 in fog.
-- **Ordinary conditions.** For clear weather, both models are slightly *worse* with weather features (RF 182.5 → 189.8; XGBoost 178.4 → 184.9). The extra features add noise when the calendar already explains traffic.
+- **Disruptive conditions.** Weather features substantially reduce XGBoost's error in snow (MAE 598.6 → 475.8, n = 444), fog (638.5 → 445.8, n = 183) and mist (280.6 → 245.5). Random Forest improves much less: 602.1 → 569.1 in snow, 640.6 → 614.4 in fog.
+- **Ordinary conditions.** For clear weather, both models are slightly *worse* with weather features (RF 182.5 → 189.8; XGBoost 178.4 → 184.9). The additional features add noise when the calendar already explains traffic.
 
-These two effects roughly cancel in the overall MAE. Permutation importance on validation agrees:
+These two effects approximately cancel in the overall MAE. Permutation importance on validation agrees:
 
 - shuffling all calendar features raises MAE by about 2,000 for both models, with hour of day alone accounting for about 1,880;
 - shuffling all weather features raises it by 46.5 for XGBoost but only 22.3 for Random Forest.
 
-XGBoost makes about twice as much use of weather. (The weather categories overlap, so the per-category numbers are descriptive.)
+XGBoost therefore relies on the weather features about twice as much as Random Forest does. (The weather categories overlap, so the per-category numbers are descriptive.)
 
 <figure>
 <img src="../figures/comparison_weather_specific_mae.png" style="width:85%">
 <figcaption><b>Figure 5.</b> Test MAE by weather category for the calendar + weather models (categories with at least 30 test hours).</figcaption>
 </figure>
 
-## 4.5 How the ensembles behave
+## 4.5 Ensemble mechanisms
 
 ```{=html}
 <div class="row">
@@ -285,34 +285,34 @@ XGBoost makes about twice as much use of weather. (The weather categories overla
 | RF, `max_features` = 0.5 | 286.6 | 0.969 |
 | RF, `max_features` = √p | 501.6 | 0.828 |
 
-Feature sampling does decorrelate the trees, as the variance formula in Section 3.2 intends, but it raises their bias far more. One feature, hour of day, carries most of the signal, so a tree that often cannot split on it is a poor tree. The selected Random Forest is therefore effectively a bagged ensemble. Its validation error plateaus after about 50 trees (237.8 at 50, 237.5 at 100, 237.9 at 500).
+Feature sampling does decorrelate the trees, as the variance formula in Section 3.2 intends, but it raises their bias far more. One feature, hour of day, carries most of the signal, so trees that frequently cannot split on it are weak predictors. The selected Random Forest is therefore effectively a bagged ensemble. Its validation error plateaus after about 50 trees (237.8 at 50, 237.5 at 100, 237.9 at 500).
 
-**Boosting.** Validation MAE falls rapidly over the first 200 rounds, reaches its minimum near 300 rounds (245.9), and then rises slowly (248.1 at the prespecified 600, 255.8 at 1,500), while training MAE keeps falling. So, unlike bagging, boosting can overfit with too many rounds. We kept the prespecified 600 rounds, since choosing a different number after seeing this curve would amount to extra tuning.
+**Boosting.** Validation MAE falls rapidly over the first 200 rounds, reaches its minimum near 300 rounds (245.9), and then rises slowly (248.1 at the prespecified 600, 255.8 at 1,500), while training MAE keeps falling. Unlike bagging, boosting therefore overfits when too many rounds are used. We kept the prespecified 600 rounds, since choosing a different number after seeing this curve would amount to extra tuning.
 
-Boosting also tolerates feature sampling, because later trees correct what earlier, feature-restricted trees missed. A Random Forest tree has no such second chance.
+Boosting is also robust to feature sampling, because later trees correct what earlier, feature-restricted trees missed. Random Forest trees are grown independently, so no later tree compensates for a feature-restricted one.
 
 # 5 Discussion
 
-**Bagging vs. boosting.** On ordinary hours, the two ensembles are equally good: both learn the weekly rhythm and beat the baseline by about 30 vehicles/hour off-peak. Boosting's advantage appears where the target departs from the rhythm: rush hours, snow and fog.
+**Bagging vs. boosting.** In ordinary hours, the two ensembles perform comparably: both learn the weekly pattern and beat the baseline by about 30 vehicles/hour off-peak. Boosting's advantage appears where the target departs from this pattern: rush hours, snow and fog.
 
-Our explanation follows from the mechanisms:
+We attribute this to the two mechanisms:
 
 - A Random Forest predicts the *average* of training hours that resemble the current hour, which smooths over rare disruptions.
-- Boosting fits residuals sequentially. Rare but large deviations keep producing large residuals, so later trees are forced to model them. This matches the RMSE gains and XGBoost's stronger use of the weather indicators.
+- Boosting fits residuals sequentially. Rare but large deviations keep producing large residuals, which later trees then fit. This matches the RMSE gains and XGBoost's stronger use of the weather indicators.
 
-**Validation and test rank the models differently.** On validation, Random Forest beats XGBoost (237.8 vs. 248.1); on test, the order reverses. This happens for the calendar-only models too, so weather is not the whole explanation; the two periods simply differ. The validation period (May 2017 – Jan 2018) has 362 snow hours. The test period (Jan – Sep 2018) has 444, including the largest single-hour errors of both models (e.g. 2018-01-22, when 1,488 vehicles were observed against predictions of 6,191 by Random Forest and 4,532 by XGBoost).
+**Validation and test rank the models differently.** On validation, Random Forest beats XGBoost (237.8 vs. 248.1); on test, the order reverses. This happens for the calendar-only models too, so weather is not the whole explanation; the two periods differ in composition. The validation period (May 2017 – Jan 2018) has 362 snow hours. The test period (Jan – Sep 2018) has 444, including the largest single-hour errors of both models (e.g. 2018-01-22, when 1,488 vehicles were observed against predictions of 6,191 by Random Forest and 4,532 by XGBoost).
 
-Had we been forced to deploy one model based on validation alone, we would have chosen Random Forest. The honest conclusion is that the advantage of boosting is clear for rush hours and conditional on the period overall.
+A model selected on validation alone would have been Random Forest. We therefore conclude that the advantage of boosting is statistically significant for rush hours, while its overall advantage depends on the evaluation period.
 
 **Limitations.**
 
-- **The test period is not untouched.** Both tuning searches were widened after an earlier run had already been evaluated on this test period, so the test set is not a never-seen external test set. All selection decisions, however, used validation MAE only.
+- **The test period was not fully held out.** Both tuning searches were widened after an earlier run had already been evaluated on this test period, so it is not a fully independent test set. All selection decisions, however, used validation MAE only.
 - **One validation window.** A single validation period makes selection sensitive to that period, as the ranking reversal shows. Rolling-origin (time-series) cross-validation would be more reliable.
 - **No forecasting.** The task uses same-hour weather and excludes lagged traffic, so the results do not transfer directly to forecasting.
 - **Data limitations.**
   - About 23% of clock hours are missing.
   - The weather labels are coarse.
-  - Incidents and events, the cause of most large errors, are not observed at all.
+  - Incidents and events, the cause of most large errors, are not observed.
 
 **Deviations from the proposal.**
 
@@ -330,9 +330,9 @@ With equal data, features and tuning budgets, gradient boosting (XGBoost) estima
 | RMSE | 334.1 | 373.5 |
 | R² | 0.972 | 0.964 |
 
-The gain is driven by **weekday rush hours**: XGBoost is 25 vehicles/hour better there, a statistically clear difference. It is supported by better handling of **snow and fog** when weather features are available. Off-peak, the methods are equivalent, and both train in under a second.
+The gain is driven by **weekday rush hours**: XGBoost is 25 vehicles/hour better there, a statistically significant difference. A further contribution comes from better handling of **snow and fog** when weather features are available. Off-peak, the methods perform comparably, and both train in under a second.
 
-Weather adds little to average accuracy, because the weekly calendar explains most of the traffic, but it matters for the rare hours that produce the largest errors.
+Weather adds little to average accuracy, because the weekly calendar explains most of the traffic, but it is important for the rare hours that produce the largest errors.
 
 # Team contributions
 
